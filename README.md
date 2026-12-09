@@ -2,8 +2,9 @@
 
 A Magisk module and a patched `dtbo` that cut display latency on the 13.3" Onyx Boox Tab X C (Kaleido 3, 3200×2400, Snapdragon 855, Lattice LFCPNX-100 display controller) and fix the image quality of Fast Mode.
 
-- Touch-to-ink latency drops from 200–540 ms on stock to about 63 ms.
+- A touch reaches the display output in a median of 55 ms, down from 115 ms on stock.
 - Median app-to-screen latency in Android drops from 94 ms to 27 ms.
+- The display controller starts moving ink on the first frame, instead of idling for up to 700 ms in Speed mode.
 - Fast Mode no longer crushes shadows, fringes grey areas with color, or degrades after two minutes.
 
 Version 1.2. Works on firmware 4.3.1 (`ro.build.version.onyxincremental=59`) only.
@@ -24,6 +25,8 @@ The repository contains no Onyx, Qualcomm or Lattice binaries, no firmware dumps
 
 ## Results
 
+### Compositor
+
 Measured on one Tab X C on firmware 4.3.1, scrolling the same RedReader post list on stock and on v1.2. Figures come from `dumpsys SurfaceFlinger --timestats`.
 
 | Metric | Stock | v1.2 |
@@ -34,6 +37,21 @@ Measured on one Tab X C on firmware 4.3.1, scrolling the same RedReader post lis
 | App render fence wait (p50) | 13 ms | 2 ms |
 | GPU shader time (RenderEngine, p50) | 14 ms | 8 ms |
 | First frame after 5.5 s idle (p50) | 90 ms | 27 ms |
+
+### Touch to display
+
+26 single touch steps were injected on the touchscreen's input device while a RedReader post list was open. Each was timed from its kernel event timestamp to the present time of the frame it produced. Stock here means the module disabled and the tablet rebooted; the patched `dtbo` stayed flashed, which does not affect these numbers.
+
+| | Stock | v1.2 |
+|---|---|---|
+| Minimum | 98 ms | 34 ms |
+| Median | 115 ms | 55 ms |
+| 90th percentile | 124 ms | 74 ms |
+| Maximum | 154 ms | 80 ms |
+
+On v1.2 the spread comes from the 20 Hz refresh. A touch waits up to 50 ms for the next app frame, and that frame is presented about 31 ms after the app starts on it. On stock a finished frame sits in the queue for a median of 89 ms before it is presented, against 24 ms on v1.2.
+
+Three things come on top and are not measured here: the touch controller's own sampling delay, the scanout to the display controller (50 ms on stock, 35 ms on v1.2), and the time the ink takes to move. The last one needs a high-speed camera.
 
 ## What changes
 
