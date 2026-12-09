@@ -1,0 +1,17 @@
+GNU GENERAL PUBLIC LICENSE
+Version 2, June 1991
+
+Copyright (C) 1989, 1991 Free Software Foundation, Inc.,
+51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+Everyone is permitted to copy and distribute verbatim copies
+of this license document, but changing it is not allowed.
+
+The Linux kernel module source files in `kernel_module/` are licensed under
+the GNU General Public License, version 2.0 only (`SPDX-License-Identifier: GPL-2.0`),
+as published by the Free Software Foundation and included in the standard Linux
+kernel source tree (`LICENSES/preferred/GPL-2.0`).
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License version 2 for more details.

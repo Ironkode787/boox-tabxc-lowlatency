@@ -1,0 +1,6 @@
+id=tabxc-lowlatency
+name=Tab X C Ultra-Low-Latency + Modos v4 Kaleido 3 Stack
+version=v1.2 (FW 4.3.1)
+versionCode=3
+author=Mark (Ironkode787)
+description=20Hz zero-stuffing single-VSYNC pipeline (18.5ms/12.5ms, sRGB fast-path), RT SCHED_FIFO touch/GPU/EPDC ladder + CPU1/CPU2 IRQ isolation, volatile-SRAM 200MHz TCON (30BC), Onyx trackpad 120s fix, 4T Always-On lock, and Modos v4 1-tap Kaleido 3 shader. Dual OTA-guarded, zero SPI/system writes.

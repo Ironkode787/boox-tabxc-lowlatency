@@ -1,0 +1,2 @@
+obj-m := tcon_sram_load.o
+ccflags-y := -Wno-declaration-after-statement -fno-stack-protector

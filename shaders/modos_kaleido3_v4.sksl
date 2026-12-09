@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: MIT
+// Clean-room 1-tap branchless Kaleido 3 CFA shader (Modos v4) for Skia SkRuntimeEffect.
+// Architectural concepts (shadow tone-curve decompression & spatial blue-noise dithering)
+// inspired by the open-source Modos Caster / Glider e-ink display controller research.
+uniform shader inputImage;
+uniform half gamma;
+uniform half saturation;
+uniform half brightness;
+uniform half saturationFactor;
+uniform half noiseStrength;
+uniform half ditherFilterTolerance;
+
+half4 main(float2 coord) {
+    half4 c0 = inputImage.eval(coord);
+    vec3 p0 = vec3(c0.rgb);
+
+    float g = clamp(float(gamma), 0.10, 1.20);
+    float pExp = 0.62 + (1.0 - g) * 0.85;
+    vec3 x = clamp(p0, 0.0, 1.0);
+    vec3 lifted = pow(max(x, vec3(0.0001)), vec3(pExp));
+    vec3 t = clamp((x - vec3(0.008)) / 0.055, 0.0, 1.0);
+    vec3 rgb = clamp(mix(x * 0.5, lifted, t * t * (3.0 - 2.0 * t)) + vec3(float(brightness)), 0.0, 1.0);
+
+    float cMax = max(max(p0.r, p0.g), p0.b);
+    float cMin = min(min(p0.r, p0.g), p0.b);
+    float delta = cMax - cMin;
+    float cGate = clamp((delta - 0.020) * 20.0, 0.0, 1.0);
+
+    float sat = float(saturation);
+    float satF = float(saturationFactor);
+    float vib = (1.0 + sat * 2.1 + max(sat - satF, 0.0) * 0.8) * (1.0 - 0.32 * delta);
+    float gain = mix(1.0, vib, cGate);
+    float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+    rgb = clamp(vec3(luma) + (rgb - vec3(luma)) * gain, 0.0, 1.0);
+
+    float tol = float(ditherFilterTolerance);
+    bool nearBW = all(lessThanEqual(p0, vec3(tol))) || all(greaterThanEqual(p0, vec3(1.0 - tol)));
+    float bwKeep = nearBW ? 0.0 : 1.0;
+    float dGate = clamp((delta - 0.025) * 18.0, 0.0, 1.0) * bwKeep;
+    vec2 fp = floor(coord);
+    float nY = fract(52.9829189 * fract(0.06711056 * fp.x + 0.00583715 * fp.y)) - 0.5;
+    float gScale = 0.55 + 0.60 * sqrt(clamp(luma, 0.0, 1.0));
+    float amp = (2.0 * float(noiseStrength) / 255.0) * gScale * dGate;
+    rgb = clamp(rgb + vec3(nY * amp), 0.0, 1.0);
+
+    return half4(half3(rgb), c0.a);
+}
