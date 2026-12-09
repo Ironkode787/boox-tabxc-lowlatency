@@ -2,6 +2,9 @@
 
 A Magisk module and a patched `dtbo` that cut display latency on the 13.3" Onyx Boox Tab X C (Kaleido 3, 3200×2400, Snapdragon 855, Lattice LFCPNX-100 display controller) and fix the image quality of Fast Mode.
 
+> [!WARNING]
+> This can void your warranty. It requires a rooted tablet, flashes a partition over EDL and changes how the display controller drives the panel. You use it at your own risk; see [Safety](#safety) before you start.
+
 - A touch reaches the display output in a median of 55 ms, down from 115 ms on stock.
 - Median app-to-screen latency in Android drops from 94 ms to 27 ms.
 - The display controller starts moving ink on the first frame, instead of idling for up to 700 ms in Speed mode.
